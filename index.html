@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UESPI-SISTEMA</title>
+<style>
+body {margin:0;font-family: Arial,sans-serif;background-color:#f4f6fb;color:#1a1a1a;}
+header {background-color:#002b5c;color:white;padding:15px;font-size:22px;font-weight:bold;text-align:center;}
+.container {background:white;max-width:520px;margin:40px auto;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h2 {color:#002b5c;text-align:center;}
+input, select {width:92%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ccc;}
+button {background-color:#002b5c;color:white;padding:10px;border:none;border-radius:6px;margin-top:8px;font-size:16px;cursor:pointer;}
+button:hover {background-color:#004080;}
+.hidden {display:none;}
+.msg {margin-top:10px;font-weight:bold;}
+.link-login {margin-top:10px;font-size:14px;}
+.link-login span {color:#002b5c; cursor:pointer; text-decoration:underline;}
+#admPanel {background:#e0e0e0;color:#002b5c;padding:10px;border-radius:6px;margin-bottom:10px;}
+.post {background:#eaf0ff;padding:8px;border-radius:6px;margin-bottom:10px;}
+.resposta {background:#d0f0d0;margin:5px 0;padding:5px;border-radius:5px;}
+table {width:100%;border-collapse:collapse;}
+th, td {border:1px solid #ccc;padding:8px;text-align:center;}
+th {background:#002b5c;color:white;}
+.resposta-item {background:#f4f4f4;padding:8px;margin:6px 0;border-radius:6px;}
+.opcaoQuiz {display:block;margin:5px 0;background:#eaf0ff;color:#002b5c;border:1px solid #ccc;padding:8px;border-radius:5px;cursor:pointer;}
+.opcaoQuiz:hover {background:#d9e6ff;}
+#addQuizForm {background:#eef4ff;padding:10px;border-radius:8px;margin-top:10px;}
+</style>
+</head>
+<body>
+<header>UESPI-UNIVERSIDADE 📚</header>
+
+<!-- CADASTRO -->
+<div class="container" id="cadastroPage">
+  <h2>Criar Conta</h2>
+  <input type="email" id="emailCadastro" placeholder="email@aluno.uespi.br">
+  <input type="password" id="senhaCadastro" placeholder="Crie uma senha">
+  <button onclick="cadastrar()">Cadastrar</button>
+  <p class="msg" id="msgCadastro"></p>
+  <p class="link-login">Já tem uma conta? <span onclick="mostrarLogin()">Conectar-se</span></p>
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="loginPage">
+  <h2>Login</h2>
+  <input type="email" id="emailLogin" placeholder="Email institucional">
+  <input type="password" id="senhaLogin" placeholder="Senha">
+  <button onclick="login()">Login</button>
+  <p class="msg" id="msgLogin"></p>
+</div>
+
+<!-- PAINEL PRINCIPAL -->
+<div class="container hidden" id="materiasPage">
+  <div id="admPanel" class="hidden">
+    <p id="totalUsuarios">Total de usuários cadastrados: 0</p>
+    <p id="usuariosOnline">Usuários online: 0</p>
+
+    <h4>Adicionar Fórum</h4>
+    <select id="admMateriaSelect"></select>
+    <input type="text" id="admForumInput" placeholder="Pergunta Fórum">
+    <button onclick="admAdicionarForum()">Adicionar Pergunta Fórum</button>
+
+    <h4>Adicionar Quiz (3 opções)</h4>
+    <input type="text" id="admQuizPergunta" placeholder="Pergunta do Quiz">
+    <input type="text" id="admQuizOp0" placeholder="Opção A">
+    <input type="text" id="admQuizOp1" placeholder="Opção B">
+    <input type="text" id="admQuizOp2" placeholder="Opção C">
+    <input type="number" id="admQuizCorreta" placeholder="Número opção correta (0-2)">
+    <button onclick="admAdicionarQuiz()">Adicionar Pergunta Quiz</button>
+
+    <h4>Adicionar Aviso</h4>
+    <input type="text" id="admAvisoInput" placeholder="Aviso para alunos">
+    <button onclick="admAdicionarAviso()">Adicionar Aviso</button>
+
+    <h4>Gerenciar Conteúdo</h4>
+    <button onclick="verConteudo()">📋 Ver Fórum e Quiz</button>
+    <button onclick="mostrarNotas()">📊 Ver Notas</button>
+  </div>
+
+  <h2>Selecione a Matéria</h2>
+  <button onclick="abrirMateria('Cartografia')">🗺️ Cartografia</button>
+  <button onclick="abrirMateria('Sociologia da Educação')">👥 Sociologia da Educação</button>
+  <button onclick="abrirMateria('Filosofia da Educação')">🧠 Filosofia da Educação</button>
+  <button onclick="abrirMateria('Língua Portuguesa')">📚 Língua Portuguesa</button>
+  <button onclick="abrirMateria('Epistemologia da Geografia')">🌍 Epistemologia da Geografia</button>
+  <button onclick="abrirMateria('Prática Pedagógica I')">🏫 Prática Pedagógica I</button>
+  <button style="background:#b30000" onclick="logout()">Sair</button>
+</div>
+
+<!-- DETALHE MATÉRIA -->
+<div class="container hidden" id="materiaDetalhe">
+  <button onclick="voltarMaterias()">← Voltar</button>
+  <h2 id="materiaTitulo"></h2>
+
+  <h3>Fórum</h3>
+  <div id="forumLista"></div>
+
+  <h3>Quiz</h3>
+  <div id="quizLista"></div>
+
+  <!-- Botão de adicionar quiz, apenas ADM -->
+  <div id="addQuizSection" class="hidden">
+    <button onclick="mostrarFormularioQuiz()">➕ Adicionar mais quiz</button>
+    <div id="addQuizForm" class="hidden">
+      <input type="text" id="novoQuizPergunta" placeholder="Pergunta do novo quiz">
+      <input type="text" id="novoQuizOp0" placeholder="Opção A">
+      <input type="text" id="novoQuizOp1" placeholder="Opção B">
+      <input type="text" id="novoQuizOp2" placeholder="Opção C">
+      <input type="number" id="novoQuizCorreta" placeholder="Número opção correta (0-2)">
+      <button onclick="salvarNovoQuiz()">Salvar Quiz</button>
+      <button onclick="cancelarNovoQuiz()">Cancelar</button>
+    </div>
+  </div>
+
+  <h3>Avisos</h3>
+  <div id="avisoLista"></div>
+</div>
+
+<!-- VER CONTEÚDO (ADM) -->
+<div class="container hidden" id="verConteudoPage">
+  <button onclick="voltarMaterias()">← Voltar</button>
+  <h2>Gerenciar Fórum e Quiz</h2>
+
+  <h3>Fóruns</h3>
+  <div id="listaForuns"></div>
+
+  <h3>Quizzes</h3>
+  <div id="listaQuizzes"></div>
+</div>
+
+<!-- NOTAS -->
+<div class="container hidden" id="notasPage">
+  <button onclick="voltarMaterias()">← Voltar</button>
+  <h2>Notas dos Alunos</h2>
+  <table>
+    <thead>
+      <tr><th>Email</th><th>Matéria</th><th>Acertos</th><th>Erros</th><th>Nota (%)</th></tr>
+    </thead>
+    <tbody id="notasLista"></tbody>
+  </table>
+</div>
+
+<script>
+/* === VARIÁVEIS GLOBAIS === */
+let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+const admEmail="adm@uespi.br", admSenha="1234";
+let usuarioLogado=null;
+let materias=["Cartografia","Sociologia da Educação","Filosofia da Educação","Língua Portuguesa","Epistemologia da Geografia","Prática Pedagógica I"];
+let dados=JSON.parse(localStorage.getItem("dados"))||{};
+let respostasAluno=JSON.parse(localStorage.getItem("respostasAluno"))||{};
+let usuariosOnline = {}; // registro de online
+
+/* GARANTE ESTRUTURA BASE E 10 PERGUNTAS EXEMPLO */
+materias.forEach(m=>{
+  if(!dados[m]) dados[m]={forum:[], quiz:[], avisos:[]};
+  if(dados[m].quiz.length<10){
+    for(let i=dados[m].quiz.length; i<10; i++){
+      dados[m].quiz.push({
+        pergunta: `Pergunta ${i+1} de ${m}`,
+        opcoes: [`Opção A${i+1}`, `Opção B${i+1}`, `Opção C${i+1}`],
+        correta: i%3 // 0,1,2 alternando
+      });
+    }
+  }
+});
+localStorage.setItem("dados", JSON.stringify(dados));
+
+/* === CADASTRO === */
+function cadastrar(){
+  const email=document.getElementById("emailCadastro").value.trim();
+  const senha=document.getElementById("senhaCadastro").value.trim();
+  if(!email||!senha)return alert("Preencha todos os campos");
+  if(usuarios.find(u=>u.email===email))return alert("Usuário já existe");
+  usuarios.push({email,senha});
+  localStorage.setItem("usuarios",JSON.stringify(usuarios));
+  alert("Cadastro realizado com sucesso!");
+  mostrarLogin();
+}
+
+/* === LOGIN === */
+function mostrarLogin(){
+  document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("loginPage").classList.remove("hidden");
+}
+function login(){
+  const email=document.getElementById("emailLogin").value.trim();
+  const senha=document.getElementById("senhaLogin").value.trim();
+
+  if(email===admEmail && senha===admSenha){
+    usuarioLogado={email,tipo:"adm"};
+  } else {
+    const u=usuarios.find(x=>x.email===email&&x.senha===senha);
+    if(u){usuarioLogado=u; usuarioLogado.tipo="aluno";} 
+    else { alert("Credenciais incorretas"); return; }
+  }
+
+  // Marca usuário online
+  usuariosOnline[email] = true;
+  atualizarContadores();
+  mostrarMaterias();
+}
+
+/* === CONTADORES ADM === */
+function atualizarContadores(){
+  document.getElementById("totalUsuarios").textContent = "Total de usuários cadastrados: " + usuarios.length;
+  document.getElementById("usuariosOnline").textContent = "Usuários online: " + Object.keys(usuariosOnline).length;
+}
+
+/* === LOGOUT === */
+function logout(){
+  if(usuarioLogado) delete usuariosOnline[usuarioLogado.email];
+  usuarioLogado=null;
+  document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("loginPage").classList.remove("hidden");
+  atualizarContadores();
+}
+
+/* === MOSTRAR MATÉRIAS === */
+function mostrarMaterias(){
+  document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("materiasPage").classList.remove("hidden");
+  if(usuarioLogado.tipo==="adm"){
+    document.getElementById("admPanel").classList.remove("hidden");
+    atualizarSelectMaterias();
+    atualizarContadores();
+  } else {
+    document.getElementById("admPanel").classList.add("hidden");
+  }
+}
+
+/* === ABRIR MATÉRIA === */
+let quizIndiceAtual=0; 
+function abrirMateria(m){
+  document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("materiaDetalhe").classList.remove("hidden");
+  document.getElementById("materiaTitulo").textContent=m;
+  carregarForum(m);
+  quizIndiceAtual=0;
+  carregarQuiz(m, quizIndiceAtual);
+  carregarAvisos(m);
+  if(usuarioLogado.tipo==="adm") document.getElementById("addQuizSection").classList.remove("hidden");
+  else document.getElementById("addQuizSection").classList.add("hidden");
+}
+function voltarMaterias(){ mostrarMaterias(); }
+
+/* === FÓRUM === */
+function carregarForum(m){
+  const div=document.getElementById("forumLista");
+  div.innerHTML="";
+  dados=JSON.parse(localStorage.getItem("dados"));
+  dados[m].forum.forEach((p)=>{
+    const post=document.createElement("div");
+    post.className="post";
+    post.innerHTML=`<b>${p.pergunta}</b><br>`;
+    p.respostas.forEach(r=>post.innerHTML+=`<div class='resposta'><b>${r.autor}:</b> ${r.texto}</div>`);
+    if(usuarioLogado.tipo!=="adm"){
+      const inp=document.createElement("input"); inp.placeholder="Responder...";
+      const btn=document.createElement("button"); btn.textContent="Enviar";
+      btn.onclick=()=>{
+        const resp=inp.value.trim(); if(!resp)return;
+        p.respostas.push({autor:usuarioLogado.email,texto:resp});
+        localStorage.setItem("dados",JSON.stringify(dados));
+        if(!respostasAluno[usuarioLogado.email]) respostasAluno[usuarioLogado.email]={};
+        if(!respostasAluno[usuarioLogado.email][m]) respostasAluno[usuarioLogado.email][m]={acertos:0,erros:0,forum:0};
+        respostasAluno[usuarioLogado.email][m].forum++;
+        localStorage.setItem("respostasAluno",JSON.stringify(respostasAluno));
+        alert("✅ Resposta enviada!");
+        carregarForum(m);
+      };
+      post.appendChild(inp); post.appendChild(btn);
+    }
+    div.appendChild(post);
+  });
+}
+
+/* === QUIZ 10 PERGUNTAS / 3 OPÇÕES + Próxima === */
+function carregarQuiz(m,indice){
+  const div=document.getElementById("quizLista");
+  div.innerHTML="";
+  const perguntas=dados[m].quiz;
+  if(perguntas.length===0){ div.innerHTML="<p>Nenhum quiz disponível.</p>"; return; }
+  if(indice>=perguntas.length){ 
+    alert("✅ Quiz finalizado! Confira suas notas.");
+    mostrarNotas(); return;
+  }
+  const q=perguntas[indice];
+  const d=document.createElement("div"); d.className="post";
+  d.innerHTML=`<b>Pergunta ${indice+1}: ${q.pergunta}</b>`;
+  q.opcoes.forEach((op,j)=>{
+    const b=document.createElement("button");
+    b.textContent=`${String.fromCharCode(65+j)}) ${op}`;
+    b.className="opcaoQuiz";
+    b.onclick=()=>{
+      if(!respostasAluno[usuarioLogado.email]) respostasAluno[usuarioLogado.email]={};
+      if(!respostasAluno[usuarioLogado.email][m]) respostasAluno[usuarioLogado.email][m]={acertos:0,erros:0,forum:0};
+      if(j===q.correta){
+        respostasAluno[usuarioLogado.email][m].acertos++;
+        alert("✅ Correta!");
+      } else {
+        respostasAluno[usuarioLogado.email][m].erros++;
+        alert("❌ Errada!");
+      }
+      localStorage.setItem("respostasAluno",JSON.stringify(respostasAluno));
+      const prox=document.createElement("button");
+      prox.textContent="➡ Próxima Questão";
+      prox.onclick=()=>{ quizIndiceAtual++; carregarQuiz(m, quizIndiceAtual); };
+      d.appendChild(prox);
+    };
+    d.appendChild(b);
+  });
+  div.appendChild(d);
+}
+
+/* === FORMULÁRIO DE ADICIONAR NOVO QUIZ (ADM) === */
+function mostrarFormularioQuiz(){ document.getElementById("addQuizForm").classList.remove("hidden"); }
+function cancelarNovoQuiz(){ document.getElementById("addQuizForm").classList.add("hidden"); }
+function salvarNovoQuiz(){
+  const materia=document.getElementById("materiaTitulo").textContent;
+  const perg=document.getElementById("novoQuizPergunta").value.trim();
+  const correta=parseInt(document.getElementById("novoQuizCorreta").value);
+  if(!perg||isNaN(correta)) return alert("Preencha todos os campos!");
+  let opcoes=[];
+  for(let i=0;i<3;i++){
+    const v=document.getElementById(`novoQuizOp${i}`).value.trim();
+    if(!v) return alert("Preencha todas as opções!");
+    opcoes.push(v);
+  }
+  dados[materia].quiz.push({pergunta:perg,opcoes,correta});
+  localStorage.setItem("dados",JSON.stringify(dados));
+  alert("✅ Novo quiz adicionado!");
+  document.getElementById("addQuizForm").classList.add("hidden");
+  carregarQuiz(materia, quizIndiceAtual);
+}
+
+/* === AVISOS === */
+function carregarAvisos(m){
+  const div=document.getElementById("avisoLista"); div.innerHTML="";
+  dados[m].avisos.forEach(a=>div.innerHTML+=`<div class='post'>${a}</div>`);
+}
+
+/* === ADICIONAR FÓRUM / QUIZ ADM === */
+function admAdicionarForum(){
+  const m=document.getElementById("admMateriaSelect").value;
+  const txt=document.getElementById("admForumInput").value.trim();
+  if(!txt) return alert("Digite a pergunta!");
+  dados[m].forum.push({pergunta:txt,respostas:[]});
+  localStorage.setItem("dados",JSON.stringify(dados));
+  alert("Pergunta adicionada!");
+}
+function admAdicionarQuiz(){
+  const m=document.getElementById("admMateriaSelect").value;
+  const perg=document.getElementById("admQuizPergunta").value.trim();
+  const cor=parseInt(document.getElementById("admQuizCorreta").value);
+  if(!perg||isNaN(cor)) return alert("Preencha todos os campos!");
+  let opcoes=[];
+  for(let i=0;i<3;i++){
+    const v=document.getElementById(`admQuizOp${i}`).value.trim();
+    if(!v) return alert("Preencha todas as opções!");
+    opcoes.push(v);
+  }
+  dados[m].quiz.push({pergunta:perg,opcoes,correta:cor});
+  localStorage.setItem("dados",JSON.stringify(dados));
+  alert("✅ Pergunta de quiz adicionada!");
+}
+
+/* === VER CONTEÚDO (ADM) === */
+function verConteudo(){
+  document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("verConteudoPage").classList.remove("hidden");
+  const listaF=document.getElementById("listaForuns");
+  const listaQ=document.getElementById("listaQuizzes");
+  listaF.innerHTML=""; listaQ.innerHTML="";
+  for(const m in dados){
+    dados[m].forum.forEach((f,i)=>{
+      const item=document.createElement("div");
+      item.className="resposta-item";
+      item.innerHTML=`<b>${m}</b> — ${f.pergunta} <button onclick="excluirForum('${m}',${i})">❌ Excluir</button>`;
+      listaF.appendChild(item);
+    });
+    dados[m].quiz.forEach((q,i)=>{
+      const item=document.createElement("div");
+      item.className="resposta-item";
+      item.innerHTML=`<b>${m}</b> — ${q.pergunta} <button onclick="excluirQuiz('${m}',${i})">❌ Excluir</button>`;
+      listaQ.appendChild(item);
+    });
+  }
+}
+function excluirForum(m,i){ dados[m].forum.splice(i,1); localStorage.setItem("dados",JSON.stringify(dados)); verConteudo(); }
+function excluirQuiz(m,i){ dados[m].quiz.splice(i,1); localStorage.setItem("dados",JSON.stringify(dados)); verConteudo(); }
+
+/* === NOTAS === */
+function mostrarNotas(){
+  document.querySelectorAll(".container").forEach(c=>c.classList.add("hidden"));
+  document.getElementById("notasPage").classList.remove("hidden");
+  const tbody=document.getElementById("notasLista"); tbody.innerHTML="";
+  for(const email in respostasAluno){
+    for(const m in respostasAluno[email]){
+      const r=respostasAluno[email][m];
+      if(r.acertos>0 || r.erros>0 || r.forum>0){
+        const total=(r.acertos+r.erros)||1;
+        const nota=Math.round((r.acertos/total)*100);
+        tbody.innerHTML+=`<tr><td>${email}</td><td>${m}</td><td>${r.acertos}</td><td>${r.erros}</td><td>${nota}% (+${r.forum} fórum)</td></tr>`;
+      }
+    }
+  }
+}
+
+/* === ATUALIZAR SELECT ADM === */
+function atualizarSelectMaterias(){
+  const sel=document.getElementById("admMateriaSelect");
+  sel.innerHTML="";
+  materias.forEach(m=>{
+    const o=document.createElement("option"); o.value=m; o.textContent=m;
+    sel.appendChild(o);
+  });
+}
+</script>
+</body>
+</html>
